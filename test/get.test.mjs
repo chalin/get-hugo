@@ -86,3 +86,29 @@ test('get.mjs runs when called as the command `get-hugo`', () => {
     'command prints the same path',
   );
 });
+
+test('get.mjs refuses an archive that does not match the checksums file', (t) => {
+  const projectWithNoHugo = makeScratchProject();
+  t.after(() => fs.rmSync(projectWithNoHugo, { recursive: true }));
+
+  const refusedRun = spawnSync(
+    process.execPath,
+    [
+      '--import',
+      import.meta.resolve('./stand-in-network.mjs'),
+      path.join('node_modules', packageName, 'get.mjs'),
+    ],
+    { cwd: projectWithNoHugo, encoding: 'utf8' },
+  );
+
+  assert.notEqual(refusedRun.status, 0, 'run fails');
+  assert.match(
+    refusedRun.stderr,
+    /SHA-256/,
+    'standard error gives the SHA-256 as the reason',
+  );
+  assert.ok(
+    !fs.existsSync(path.join(projectWithNoHugo, 'node_modules/.cache')),
+    'nothing is kept in the project',
+  );
+});

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -18,16 +19,24 @@ if (!fs.existsSync(hugoPath)) await downloadHugo();
 
 console.log(hugoPath);
 
-// FIXME: for macOS only, and the archive is not checked against its SHA-256.
-// Against the contract on both counts.
+// FIXME: for macOS only, against the contract.
 async function downloadHugo() {
+  const releaseUrl = `https://github.com/gohugoio/hugo/releases/download/v${version}`;
   const archiveName = `hugo_${version}_darwin-universal.pkg`;
-  const response = await fetch(
-    `https://github.com/gohugoio/hugo/releases/download/v${version}/${archiveName}`,
-  );
+  const archive = await (await fetch(`${releaseUrl}/${archiveName}`)).bytes();
+  const checksums = await (
+    await fetch(`${releaseUrl}/hugo_${version}_checksums.txt`)
+  ).text();
+  const sha256 = crypto.createHash('sha256').update(archive).digest('hex');
+  if (!checksums.split('\n').includes(`${sha256}  ${archiveName}`)) {
+    console.error(
+      `get.mjs: ${archiveName} does not match its SHA-256 in the release's checksums file.`,
+    );
+    process.exit(1);
+  }
   const workFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'get-hugo-'));
   const archivePath = path.join(workFolder, archiveName);
-  fs.writeFileSync(archivePath, await response.bytes());
+  fs.writeFileSync(archivePath, archive);
   const unpackedFolder = path.join(workFolder, 'unpacked');
   execFileSync('pkgutil', ['--expand-full', archivePath, unpackedFolder]);
   fs.mkdirSync(path.dirname(hugoPath), { recursive: true });

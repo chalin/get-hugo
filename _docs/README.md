@@ -21,7 +21,6 @@ falls short of them in these ways:
 
 - `get.mjs` downloads the macOS archive only. It does not get Hugo on Linux or
   on Windows.
-- `get.mjs` does not check the archive against its SHA-256.
 - `get.mjs` does not make a failed request again.
 - `get.mjs` does not drop the `-patch.N` of a fix's version from Hugo's path.
 - `run-hugo.mjs` passes no signal on to Hugo.
