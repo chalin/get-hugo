@@ -10,9 +10,9 @@ const { name: packageName, version } = JSON.parse(
   fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8'),
 );
 
-test('get.mjs prints the path that it keeps Hugo at', (t) => {
-  // A project with the package installed, as npm lays it out. Its real path,
-  // since Node resolves a script's own.
+// Runs get.mjs in a project with the package installed, as npm lays it out.
+function getAsInstalled(t) {
+  // The project's real path, since Node resolves a script's own.
   const project = fs.realpathSync(
     fs.mkdtempSync(path.join(os.tmpdir(), 'get-hugo-')),
   );
@@ -28,6 +28,11 @@ test('get.mjs prints the path that it keeps Hugo at', (t) => {
     [path.join('node_modules', packageName, 'get.mjs')],
     { cwd: project, encoding: 'utf8' },
   );
+  return { project, get };
+}
+
+test('get.mjs prints the path that it keeps Hugo at', (t) => {
+  const { project, get } = getAsInstalled(t);
 
   assert.equal(
     get.stdout.trim(),
