@@ -50,6 +50,9 @@ git worktree remove ../get-hugo-0.166.0
 Then, in the project's lock, change the dependency's hash to the tag's new
 commit, and install.
 
+A lock entry written by hand also needs the package's `bin` entry: `npm ci`
+links the two commands from the lock, not from the package's manifest.
+
 ## Cautions
 
 - **Never push these tags.** A plain `git push` does not send them;
