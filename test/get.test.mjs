@@ -4,7 +4,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test, { after, before } from 'node:test';
 
-import { installPackage, packageName, version } from './as-installed.mjs';
+import {
+  makeScratchProject,
+  packageName,
+  version,
+} from './scratch-project.mjs';
 
 let project;
 let get;
@@ -18,7 +22,7 @@ const runGet = ({ args = [], env = process.env } = {}) =>
 
 // Runs get.mjs once for all the tests, since a run downloads Hugo.
 before(() => {
-  project = installPackage();
+  project = makeScratchProject();
   get = runGet();
 });
 

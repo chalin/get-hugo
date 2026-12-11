@@ -4,7 +4,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test, { after, before } from 'node:test';
 
-import { installPackage, packageName, version } from './as-installed.mjs';
+import {
+  makeScratchProject,
+  packageName,
+  version,
+} from './scratch-project.mjs';
 
 let project;
 
@@ -17,7 +21,7 @@ const runHugo = (folder, toNodeModules) =>
   );
 
 before(() => {
-  project = installPackage();
+  project = makeScratchProject();
   fs.mkdirSync(path.join(project, 'site'));
 });
 

@@ -1,3 +1,6 @@
+// Test support, not a test: makes scratch projects that hold this package as
+// npm installs it, so that a test runs its scripts by their installed paths.
+
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -9,8 +12,8 @@ const manifest = JSON.parse(
 
 export const { name: packageName, version } = manifest;
 
-// Makes a scratch project with the package installed, as npm lays it out.
-export function installPackage() {
+// Makes a new project at every call. Returns its path; the caller removes it.
+export function makeScratchProject() {
   // The project's real path, since Node resolves a script's own.
   const project = fs.realpathSync(
     fs.mkdtempSync(path.join(os.tmpdir(), 'get-hugo-')),
