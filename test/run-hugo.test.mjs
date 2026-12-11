@@ -53,3 +53,41 @@ describe('run-hugo.mjs, with no Hugo fetched', () => {
     }
   });
 });
+
+describe('run-hugo.mjs, with a Hugo at its path', () => {
+  let project;
+
+  before(() => {
+    project = makeScratchProject();
+    // A stand-in for Hugo, since run-hugo.mjs does not check the binary.
+    // FIXME: a shell script, so not for Windows.
+    const hugo = path.join(
+      project,
+      'node_modules/.cache',
+      packageName,
+      version,
+      'hugo',
+    );
+    fs.mkdirSync(path.dirname(hugo), { recursive: true });
+    fs.writeFileSync(hugo, '#!/bin/sh\necho "stand-in Hugo: $*"\nexit 3\n', {
+      mode: 0o755,
+    });
+  });
+
+  after(() => fs.rmSync(project, { recursive: true }));
+
+  test('runs it with the arguments given, and exits with its status', () => {
+    const run = spawnSync(
+      process.execPath,
+      [`node_modules/${packageName}/run-hugo.mjs`, 'build', '--minify'],
+      { cwd: project, encoding: 'utf8' },
+    );
+
+    assert.equal(
+      run.stdout,
+      'stand-in Hugo: build --minify\n',
+      'Hugo gets the arguments, and its output is passed on',
+    );
+    assert.equal(run.status, 3, 'exit status is that of Hugo');
+  });
+});
