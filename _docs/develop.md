@@ -27,6 +27,10 @@ about 36 MB each time, from Hugo's release on GitHub.
 - `test/scratch-project.mjs`: test support. It makes a scratch project that
   holds the package as npm installs it, so that a test runs a script by its
   installed path.
+- `test/stand-in-network.mjs`: test support. Loaded before `get.mjs`, it answers
+  each request with the outcome that a test lists, in place of the network, and
+  ends every wait at once: the tests of failed requests and of a refused archive
+  download nothing and wait for nothing.
 
 ## Practice
 
