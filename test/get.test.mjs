@@ -103,6 +103,31 @@ test("get.mjs unpacks with the system's tool, not a dependency's command", (t) =
   assert.equal(commandRun.status, 0, 'run succeeds');
 });
 
+test('get.mjs, as a fix of the package, gets the Hugo of its version without the `-patch.N`', (t) => {
+  const projectOfAFix = makeScratchProject({
+    installedVersion: `${version}-patch.1`,
+  });
+  t.after(() => fs.rmSync(projectOfAFix, { recursive: true }));
+
+  const run = spawnSync(
+    process.execPath,
+    [path.join('node_modules', packageName, 'get.mjs')],
+    { cwd: projectOfAFix, encoding: 'utf8' },
+  );
+
+  assert.equal(
+    run.stdout.trim(),
+    path.join(
+      projectOfAFix,
+      'node_modules/.cache',
+      packageName,
+      version,
+      'hugo',
+    ),
+    "path names Hugo's version",
+  );
+});
+
 // Runs get.mjs with stand-ins for the network and the clock. Each request gets
 // the next of the outcomes, a status or 'no response', then a file that the
 // checksums file does not list.
