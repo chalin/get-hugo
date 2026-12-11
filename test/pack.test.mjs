@@ -14,7 +14,7 @@ test('the package holds its scripts, its manifest and its license', () => {
 
   assert.deepEqual(
     files.map((file) => file.path).sort(),
-    ['LICENSE', 'get.mjs', 'package.json'],
+    ['LICENSE', 'get.mjs', 'package.json', 'run-hugo.mjs'],
     'packed files are the scripts, the manifest and the license',
   );
 });

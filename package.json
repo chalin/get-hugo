@@ -2,7 +2,8 @@
   "name": "@docsy/get-hugo",
   "version": "0.160.1",
   "files": [
-    "get.mjs"
+    "get.mjs",
+    "run-hugo.mjs"
   ],
   "scripts": {
     "install:safe": "npm ci --ignore-scripts --no-audit --no-fund",
