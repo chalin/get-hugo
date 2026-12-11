@@ -1,6 +1,6 @@
 {
   "name": "@docsy/get-hugo",
-  "version": "0.160.1",
+  "version": "0.166.0",
   "bin": {
     "get-hugo": "get.mjs",
     "run-hugo": "run-hugo.mjs"
