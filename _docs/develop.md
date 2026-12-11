@@ -21,8 +21,10 @@ about 36 MB each time, from Hugo's release on GitHub.
   system's tool unpacks, it gets Hugo again in a project whose
   `node_modules/.bin` holds stand-ins for a dependency's `pkgutil` and `tar`.
 - `test/run-hugo.test.mjs`: `run-hugo.mjs`, in two groups: a project that has no
-  Hugo, and a project that has Hugo. The second group uses a stand-in, a shell
-  script at Hugo's path, since `run-hugo.mjs` does not check the project's Hugo.
+  Hugo, and a project that has Hugo. The second group uses a stand-in,
+  `test/stand-in-hugo.sh`, at Hugo's path, since `run-hugo.mjs` does not check
+  the project's Hugo. Its first argument says what it does: print its arguments,
+  wait for a signal and name it, or end by a signal.
 - `test/package-contents.test.mjs`: the list of files that the package holds.
 - `test/scratch-project.mjs`: test support. It makes a scratch project that
   holds the package as npm installs it, so that a test runs a script by its
