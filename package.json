@@ -1,4 +1,7 @@
 {
   "name": "@docsy/get-hugo",
-  "version": "0.160.1"
+  "version": "0.160.1",
+  "files": [
+    "get.mjs"
+  ]
 }
