@@ -10,10 +10,8 @@ a project's npm scripts, no dependency, and nothing that runs at install.
 > In development, and not ready for use. For what is missing, see
 > [Not built yet](_docs/README.md#not-built-yet).
 
-- **[User docs](docs/README.md)**: get and run Hugo from a project, what the two
-  scripts do, what a project may count on, terms
-- **[Maintainer docs](_docs/README.md)**: development setup, tests, how to write
-  about the package
+- **[User docs](docs/README.md)**: get and run Hugo from a project
+- **[Maintainer docs](_docs/README.md)**: the tests, and what is not built yet
 - **License**: [Apache-2.0](LICENSE)
 
 <!-- prettier-ignore-start -->
