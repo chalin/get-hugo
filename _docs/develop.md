@@ -21,7 +21,7 @@ about 36 MB, from Hugo's release on GitHub.
 - `test/run-hugo.test.mjs`: `run-hugo.mjs`, in two groups: a project that has no
   Hugo, and a project that has Hugo. The second group uses a stand-in, a shell
   script at Hugo's path, since `run-hugo.mjs` does not check the project's Hugo.
-- `test/pack.test.mjs`: the list of files that the package holds.
+- `test/package-contents.test.mjs`: the list of files that the package holds.
 - `test/scratch-project.mjs`: test support. It makes a scratch project that
   holds the package as npm installs it, so that a test runs a script by its
   installed path.
