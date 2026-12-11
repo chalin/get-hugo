@@ -7,12 +7,8 @@ import manifest from './package.json' with { type: 'json' };
 
 const { version } = manifest;
 
-if (process.argv.length > 2) {
-  console.error(`get.mjs takes no argument: it fetches Hugo ${version}.`);
-  process.exit(1);
-}
-
-const hugo = path.join(
+// Where the package keeps its Hugo. run-hugo.mjs reads it from here.
+export const hugoPath = path.join(
   import.meta.dirname,
   '../../.cache',
   manifest.name,
@@ -20,9 +16,16 @@ const hugo = path.join(
   'hugo',
 );
 
-if (!fs.existsSync(hugo)) await fetchHugo();
+if (import.meta.main) {
+  if (process.argv.length > 2) {
+    console.error(`get.mjs takes no argument: it fetches Hugo ${version}.`);
+    process.exit(1);
+  }
 
-console.log(hugo);
+  if (!fs.existsSync(hugoPath)) await fetchHugo();
+
+  console.log(hugoPath);
+}
 
 // FIXME: for macOS only, and the archive is not checked against its SHA-256.
 // Against the contract on both counts.
@@ -36,7 +39,7 @@ async function fetchHugo() {
   fs.writeFileSync(archive, await response.bytes());
   const unpacked = path.join(workFolder, 'unpacked');
   execFileSync('pkgutil', ['--expand-full', archive, unpacked]);
-  fs.mkdirSync(path.dirname(hugo), { recursive: true });
-  fs.copyFileSync(path.join(unpacked, 'Payload/hugo'), hugo);
+  fs.mkdirSync(path.dirname(hugoPath), { recursive: true });
+  fs.copyFileSync(path.join(unpacked, 'Payload/hugo'), hugoPath);
   fs.rmSync(workFolder, { recursive: true });
 }
