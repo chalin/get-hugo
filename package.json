@@ -3,5 +3,8 @@
   "version": "0.160.1",
   "files": [
     "get.mjs"
-  ]
+  ],
+  "scripts": {
+    "test": "node --test \"test/**/*.test.mjs\""
+  }
 }
