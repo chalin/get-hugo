@@ -38,8 +38,12 @@ node node_modules/@docsy/get-hugo/get.mjs
   The path is absolute.
 - When the project already has that Hugo, it makes no request, prints the path
   and succeeds.
-- A request that fails is made again, a few times. One that keeps failing ends
-  in a non-zero exit status, with the cause on standard error.
+- A request that fails is made again, up to three times, after waits of 1, 5 and
+  10 seconds: one that gets no whole response, or a response of status 408, 429
+  or 5xx. Each failed try is a line on standard error. Any other status is final
+  at once, and so is an archive that does not match its SHA-256.
+- A request that keeps failing ends in a non-zero exit status, with the cause on
+  standard error. The package sets no time limit of its own.
 
 ## `run-hugo.mjs`
 

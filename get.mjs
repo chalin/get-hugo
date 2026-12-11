@@ -29,10 +29,13 @@ async function downloadHugo() {
   const archiveName = onMacOS
     ? `hugo_${version}_darwin-universal.pkg`
     : `hugo_${version}_${system}-${arch}.${onWindows ? 'zip' : 'tar.gz'}`;
-  const archive = await (await fetch(`${releaseUrl}/${archiveName}`)).bytes();
-  const checksums = await (
-    await fetch(`${releaseUrl}/hugo_${version}_checksums.txt`)
-  ).text();
+  const archive = await request(`${releaseUrl}/${archiveName}`, (response) =>
+    response.bytes(),
+  );
+  const checksums = await request(
+    `${releaseUrl}/hugo_${version}_checksums.txt`,
+    (response) => response.text(),
+  );
   const sha256 = crypto.createHash('sha256').update(archive).digest('hex');
   if (!checksums.split('\n').includes(`${sha256}  ${archiveName}`)) {
     console.error(
@@ -83,5 +86,30 @@ async function downloadHugo() {
     );
   } finally {
     fs.rmSync(workFolder, { recursive: true });
+  }
+}
+
+// Gets a file of the release. A request that fails for a cause that may pass
+// is made again, after each of the waits.
+async function request(url, readBody) {
+  const waitsInSeconds = [1, 5, 10];
+  for (let failedTries = 0; ; failedTries++) {
+    let cause;
+    let mayPass = true;
+    try {
+      const response = await fetch(url);
+      if (response.ok) return await readBody(response);
+      cause = `status ${response.status}`;
+      mayPass = response.status >= 500 || [408, 429].includes(response.status);
+    } catch (error) {
+      cause = error.cause?.message ?? error.message;
+    }
+    const wait = waitsInSeconds[failedTries];
+    if (!mayPass || wait === undefined) {
+      console.error(`get.mjs: ${url}: ${cause}.`);
+      process.exit(1);
+    }
+    console.error(`get.mjs: ${url}: ${cause}. Trying again in ${wait} s.`);
+    await new Promise((resolve) => setTimeout(resolve, wait * 1000));
   }
 }

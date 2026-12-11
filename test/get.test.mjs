@@ -103,19 +103,64 @@ test("get.mjs unpacks with the system's tool, not a dependency's command", (t) =
   assert.equal(commandRun.status, 0, 'run succeeds');
 });
 
-test('get.mjs refuses an archive that does not match the checksums file', (t) => {
-  const projectWithNoHugo = makeScratchProject();
-  t.after(() => fs.rmSync(projectWithNoHugo, { recursive: true }));
-
-  const refusedRun = spawnSync(
+// Runs get.mjs with stand-ins for the network and the clock. Each request gets
+// the next of the outcomes, a status or 'no response', then a file that the
+// checksums file does not list.
+const runGetBehindStandIns = (projectWithNoHugo, outcomes = []) =>
+  spawnSync(
     process.execPath,
     [
       '--import',
       import.meta.resolve('./stand-in-network.mjs'),
       path.join('node_modules', packageName, 'get.mjs'),
     ],
-    { cwd: projectWithNoHugo, encoding: 'utf8' },
+    {
+      cwd: projectWithNoHugo,
+      encoding: 'utf8',
+      env: { ...process.env, STAND_IN_OUTCOMES: JSON.stringify(outcomes) },
+    },
   );
+
+const linesOf = (text) => text.trim().split('\n');
+const waitsNamedIn = (lines) => lines.map((line) => line.match(/\d+ s\b/)?.[0]);
+
+test('get.mjs makes a failed request again', (t) => {
+  const projectWithNoHugo = makeScratchProject();
+  t.after(() => fs.rmSync(projectWithNoHugo, { recursive: true }));
+
+  const run = runGetBehindStandIns(projectWithNoHugo, ['no response', 503]);
+
+  const lines = linesOf(run.stderr);
+  assert.deepEqual(
+    waitsNamedIn(lines.slice(0, -1)),
+    ['1 s', '5 s'],
+    'standard error has a line for each failed try, with its wait',
+  );
+  // The third try gets the file that the checksums file does not list.
+  assert.match(lines.at(-1), /SHA-256/, 'third try gets a response');
+});
+
+test('get.mjs gives up on a request that keeps failing, and gives the cause', (t) => {
+  const projectWithNoHugo = makeScratchProject();
+  t.after(() => fs.rmSync(projectWithNoHugo, { recursive: true }));
+
+  const run = runGetBehindStandIns(projectWithNoHugo, [503, 503, 503, 503]);
+
+  assert.notEqual(run.status, 0, 'run fails');
+  const lines = linesOf(run.stderr);
+  assert.deepEqual(
+    waitsNamedIn(lines.slice(0, -1)),
+    ['1 s', '5 s', '10 s'],
+    'request is made again three times, after waits of 1, 5 and 10 s',
+  );
+  assert.match(lines.at(-1), /503/, 'last line gives the cause');
+});
+
+test('get.mjs refuses an archive that does not match the checksums file', (t) => {
+  const projectWithNoHugo = makeScratchProject();
+  t.after(() => fs.rmSync(projectWithNoHugo, { recursive: true }));
+
+  const refusedRun = runGetBehindStandIns(projectWithNoHugo);
 
   assert.notEqual(refusedRun.status, 0, 'run fails');
   assert.match(

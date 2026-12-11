@@ -19,7 +19,6 @@ section, and the notes that point to it, when the list is empty. -->
 The [user docs](../docs/README.md) describe the package as designed. The code
 falls short of them in these ways:
 
-- `get.mjs` does not make a failed request again.
 - `get.mjs` does not drop the `-patch.N` of a fix's version from Hugo's path.
 - `run-hugo.mjs` passes no signal on to Hugo.
 - The package is checked on macOS only.
