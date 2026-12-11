@@ -13,10 +13,10 @@ const { name: packageName, version } = JSON.parse(
 let project;
 let get;
 
-const runGet = (env = process.env) =>
+const runGet = ({ args = [], env = process.env } = {}) =>
   spawnSync(
     process.execPath,
-    [path.join('node_modules', packageName, 'get.mjs')],
+    [path.join('node_modules', packageName, 'get.mjs'), ...args],
     { cwd: project, encoding: 'utf8', env },
   );
 
@@ -69,7 +69,13 @@ test('get.mjs makes no request with that Hugo already there', () => {
   );
   assert.notEqual(request.status, 0, 'request fails behind the proxy');
 
-  const again = runGet(noNetwork);
+  const again = runGet({ env: noNetwork });
   assert.equal(again.status, 0, 'second run succeeds behind the proxy');
   assert.equal(again.stdout, get.stdout, 'second run prints the same path');
+});
+
+test('get.mjs takes an argument as an error', () => {
+  // Hugo is already there, so only the argument can make this run fail.
+  const withArgument = runGet({ args: ['0.166.0'] });
+  assert.notEqual(withArgument.status, 0, 'run with an argument fails');
 });

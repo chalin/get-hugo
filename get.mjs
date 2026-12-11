@@ -6,6 +6,12 @@ import path from 'node:path';
 import manifest from './package.json' with { type: 'json' };
 
 const { version } = manifest;
+
+if (process.argv.length > 2) {
+  console.error(`get.mjs takes no argument: it fetches Hugo ${version}.`);
+  process.exit(1);
+}
+
 const hugo = path.join(
   import.meta.dirname,
   '../../.cache',
