@@ -15,7 +15,8 @@ const manifest = JSON.parse(
 export const { name: packageName, version } = manifest;
 
 // Makes a new project at every call. Returns its path; the caller removes it.
-export function makeScratchProject() {
+// With `installedVersion`, the package that it holds is of that version.
+export function makeScratchProject({ installedVersion } = {}) {
   // The project's real path, since Node resolves a script's own.
   const project = fs.realpathSync(
     fs.mkdtempSync(path.join(os.tmpdir(), 'get-hugo-')),
@@ -24,6 +25,12 @@ export function makeScratchProject() {
   fs.mkdirSync(installedPackage, { recursive: true });
   for (const file of ['package.json', ...manifest.files]) {
     fs.cpSync(path.join(packageRoot, file), path.join(installedPackage, file));
+  }
+  if (installedVersion) {
+    fs.writeFileSync(
+      path.join(installedPackage, 'package.json'),
+      JSON.stringify({ ...manifest, version: installedVersion }),
+    );
   }
   // The commands, linked as npm links a package's `bin` entries.
   // FIXME: links, so not for Windows, where npm writes a script per command.

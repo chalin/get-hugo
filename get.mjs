@@ -5,13 +5,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { hugoPath } from './lib/hugo-path.mjs';
-import manifest from './package.json' with { type: 'json' };
-
-const { version } = manifest;
+import { hugoPath, hugoVersion } from './lib/hugo-path.mjs';
 
 if (process.argv.length > 2) {
-  console.error(`get.mjs takes no argument: it gets Hugo ${version}.`);
+  console.error(`get.mjs takes no argument: it gets Hugo ${hugoVersion}.`);
   process.exit(1);
 }
 
@@ -20,20 +17,22 @@ if (!fs.existsSync(hugoPath)) await downloadHugo();
 console.log(hugoPath);
 
 async function downloadHugo() {
-  const releaseUrl = `https://github.com/gohugoio/hugo/releases/download/v${version}`;
+  const releaseUrl = `https://github.com/gohugoio/hugo/releases/download/v${hugoVersion}`;
   const onMacOS = process.platform === 'darwin';
   const onWindows = process.platform === 'win32';
   // A release names a system and an architecture as Go does.
   const system = onWindows ? 'windows' : process.platform;
   const arch = { x64: 'amd64' }[process.arch] ?? process.arch;
+  // FIXME: on macOS, the universal archive without a look for one of the
+  // machine's architecture, against the contract.
   const archiveName = onMacOS
-    ? `hugo_${version}_darwin-universal.pkg`
-    : `hugo_${version}_${system}-${arch}.${onWindows ? 'zip' : 'tar.gz'}`;
+    ? `hugo_${hugoVersion}_darwin-universal.pkg`
+    : `hugo_${hugoVersion}_${system}-${arch}.${onWindows ? 'zip' : 'tar.gz'}`;
   const archive = await request(`${releaseUrl}/${archiveName}`, (response) =>
     response.bytes(),
   );
   const checksums = await request(
-    `${releaseUrl}/hugo_${version}_checksums.txt`,
+    `${releaseUrl}/hugo_${hugoVersion}_checksums.txt`,
     (response) => response.text(),
   );
   const sha256 = crypto.createHash('sha256').update(archive).digest('hex');

@@ -4,15 +4,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { hugoPath } from './lib/hugo-path.mjs';
-import manifest from './package.json' with { type: 'json' };
+import { hugoPath, hugoVersion } from './lib/hugo-path.mjs';
 
 if (!fs.existsSync(hugoPath)) {
   const getScriptPath = path
     .relative(process.cwd(), path.join(import.meta.dirname, 'get.mjs'))
     .replaceAll(path.sep, '/');
   console.error(
-    `run-hugo.mjs: this project has no Hugo ${manifest.version}. To get it, run:\n  node ${getScriptPath}`,
+    `run-hugo.mjs: this project has no Hugo ${hugoVersion}. To get it, run:\n  node ${getScriptPath}`,
   );
   process.exit(1);
 }

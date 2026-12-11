@@ -19,6 +19,7 @@ section, and the notes that point to it, when the list is empty. -->
 The [user docs](../docs/README.md) describe the package as designed. The code
 falls short of them in these ways:
 
-- `get.mjs` does not drop the `-patch.N` of a fix's version from Hugo's path.
+- On macOS, `get.mjs` takes the universal archive, without a look for one of the
+  machine's architecture.
 - The package is checked on macOS only.
 - No version is tagged and pushed.
