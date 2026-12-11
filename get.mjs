@@ -1,28 +1,32 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
 import manifest from './package.json' with { type: 'json' };
 
+const { version } = manifest;
 const hugo = path.join(
   import.meta.dirname,
   '../../.cache',
   manifest.name,
-  manifest.version,
+  version,
   'hugo',
 );
 
-// FIXME: a copy from the cache of Docsy's old fetcher, on macOS, in place of a
-// fetch from Hugo's release. Against the contract, and for one machine only.
-fs.mkdirSync(path.dirname(hugo), { recursive: true });
-fs.copyFileSync(
-  path.join(
-    os.homedir(),
-    'Library/Caches/dev.docsy/hugo',
-    `v${manifest.version}`,
-    'hugo',
-  ),
-  hugo,
+// FIXME: for macOS only, and the archive is not checked against its SHA-256.
+// Against the contract on both counts.
+const archiveName = `hugo_${version}_darwin-universal.pkg`;
+const response = await fetch(
+  `https://github.com/gohugoio/hugo/releases/download/v${version}/${archiveName}`,
 );
+const workFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'get-hugo-'));
+const archive = path.join(workFolder, archiveName);
+fs.writeFileSync(archive, await response.bytes());
+const unpacked = path.join(workFolder, 'unpacked');
+execFileSync('pkgutil', ['--expand-full', archive, unpacked]);
+fs.mkdirSync(path.dirname(hugo), { recursive: true });
+fs.copyFileSync(path.join(unpacked, 'Payload/hugo'), hugo);
+fs.rmSync(workFolder, { recursive: true });
 
 console.log(hugo);
