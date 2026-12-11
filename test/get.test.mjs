@@ -54,3 +54,22 @@ test('get.mjs keeps a Hugo of its version at that path', () => {
     `Hugo at the printed path is v${version}`,
   );
 });
+
+test('get.mjs makes no request with that Hugo already there', () => {
+  // A proxy that refuses every connection: any request fails.
+  const noNetwork = {
+    ...process.env,
+    NODE_USE_ENV_PROXY: '1',
+    HTTPS_PROXY: 'http://127.0.0.1:1',
+  };
+  const request = spawnSync(
+    process.execPath,
+    ['--input-type=module', '-e', "await fetch('https://github.com')"],
+    { env: noNetwork },
+  );
+  assert.notEqual(request.status, 0, 'request fails behind the proxy');
+
+  const again = runGet(noNetwork);
+  assert.equal(again.status, 0, 'second run succeeds behind the proxy');
+  assert.equal(again.stdout, get.stdout, 'second run prints the same path');
+});
