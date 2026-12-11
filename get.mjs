@@ -7,7 +7,7 @@ import manifest from './package.json' with { type: 'json' };
 
 const { version } = manifest;
 
-// Where the package keeps its Hugo. run-hugo.mjs reads it from here.
+// The path of the project's Hugo. run-hugo.mjs reads it from here.
 export const hugoPath = path.join(
   import.meta.dirname,
   '../../.cache',
@@ -18,18 +18,18 @@ export const hugoPath = path.join(
 
 if (import.meta.main) {
   if (process.argv.length > 2) {
-    console.error(`get.mjs takes no argument: it fetches Hugo ${version}.`);
+    console.error(`get.mjs takes no argument: it gets Hugo ${version}.`);
     process.exit(1);
   }
 
-  if (!fs.existsSync(hugoPath)) await fetchHugo();
+  if (!fs.existsSync(hugoPath)) await downloadHugo();
 
   console.log(hugoPath);
 }
 
 // FIXME: for macOS only, and the archive is not checked against its SHA-256.
 // Against the contract on both counts.
-async function fetchHugo() {
+async function downloadHugo() {
   const archiveName = `hugo_${version}_darwin-universal.pkg`;
   const response = await fetch(
     `https://github.com/gohugoio/hugo/releases/download/v${version}/${archiveName}`,

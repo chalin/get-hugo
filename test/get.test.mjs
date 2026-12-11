@@ -28,15 +28,15 @@ before(() => {
 
 after(() => fs.rmSync(project, { recursive: true }));
 
-test('get.mjs prints the path that it keeps Hugo at', () => {
+test("get.mjs prints the path of the project's Hugo", () => {
   assert.equal(
     get.stdout.trim(),
     path.join(project, 'node_modules/.cache', packageName, version, 'hugo'),
-    'path is in the cache of the node_modules that holds the package',
+    'path is in the node_modules that holds the package',
   );
 });
 
-test('get.mjs keeps a Hugo of its version at that path', () => {
+test('get.mjs gets the Hugo of its version', () => {
   const hugo = spawnSync(get.stdout.trim(), ['version'], { encoding: 'utf8' });
   assert.match(
     hugo.stdout ?? '',
@@ -45,7 +45,7 @@ test('get.mjs keeps a Hugo of its version at that path', () => {
   );
 });
 
-test('get.mjs makes no request with that Hugo already there', () => {
+test('get.mjs makes no request when the project already has Hugo', () => {
   // A proxy that refuses every connection: any request fails.
   const noNetwork = {
     ...process.env,
@@ -65,7 +65,7 @@ test('get.mjs makes no request with that Hugo already there', () => {
 });
 
 test('get.mjs takes an argument as an error', () => {
-  // Hugo is already there, so only the argument can make this run fail.
+  // The project has Hugo, so only the argument can make this run fail.
   const withArgument = runGet({ args: ['0.166.0'] });
   assert.notEqual(withArgument.status, 0, 'run with an argument fails');
 });

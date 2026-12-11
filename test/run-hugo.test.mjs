@@ -10,7 +10,7 @@ import {
   version,
 } from './scratch-project.mjs';
 
-describe('run-hugo.mjs, with no Hugo fetched', () => {
+describe('run-hugo.mjs, in a project that has no Hugo', () => {
   let project;
 
   // Runs run-hugo.mjs from a folder of the project, by its path from there.
@@ -38,7 +38,7 @@ describe('run-hugo.mjs, with no Hugo fetched', () => {
     );
   });
 
-  test('gives the command that fetches it', () => {
+  test('gives the command that gets it', () => {
     for (const [folder, toNodeModules] of [
       ['.', 'node_modules'],
       ['site', '../node_modules'],
@@ -54,12 +54,12 @@ describe('run-hugo.mjs, with no Hugo fetched', () => {
   });
 });
 
-describe('run-hugo.mjs, with a Hugo at its path', () => {
+describe('run-hugo.mjs, in a project that has Hugo', () => {
   let project;
 
   before(() => {
     project = makeScratchProject();
-    // A stand-in for Hugo, since run-hugo.mjs does not check the binary.
+    // A stand-in, since run-hugo.mjs does not check the project's Hugo.
     // FIXME: a shell script, so not for Windows.
     const hugo = path.join(
       project,
