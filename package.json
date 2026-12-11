@@ -5,6 +5,7 @@
     "get.mjs"
   ],
   "scripts": {
+    "install:safe": "npm ci --ignore-scripts --no-audit --no-fund",
     "test": "node --test \"test/**/*.test.mjs\""
   }
 }
