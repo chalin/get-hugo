@@ -62,6 +62,8 @@ root.
 - It runs the project's Hugo with the arguments given, on the caller's own input
   and output.
 - Its exit status is Hugo's.
+- When a signal ends Hugo, which then has no exit status, its own is 128 plus
+  the signal's number, as a shell reports it.
 - On macOS and Linux, a `SIGINT`, `SIGTERM` or `SIGHUP` that it receives is
   passed on to Hugo. On Windows, a console event reaches Hugo by itself.
 - It never runs another Hugo: not one on `PATH`, and not one that the project

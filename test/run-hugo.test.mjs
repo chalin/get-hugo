@@ -130,13 +130,13 @@ describe('run-hugo.mjs, in a project that has Hugo', () => {
     }
   });
 
-  test('fails when a signal ends Hugo', () => {
+  test('exits with 128 plus the signal number when a signal ends Hugo', () => {
     const run = spawnSync(
       process.execPath,
       [`node_modules/${packageName}/run-hugo.mjs`, 'end-by-a-signal'],
       { cwd: project },
     );
 
-    assert.notEqual(run.status, 0, 'exit status is not 0');
+    assert.equal(run.status, 143, 'exit status is 128 plus that of SIGTERM');
   });
 });
