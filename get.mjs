@@ -19,15 +19,16 @@ if (!fs.existsSync(hugoPath)) await downloadHugo();
 
 console.log(hugoPath);
 
-// FIXME: not for Windows, against the contract.
 async function downloadHugo() {
   const releaseUrl = `https://github.com/gohugoio/hugo/releases/download/v${version}`;
   const onMacOS = process.platform === 'darwin';
-  // A release names an architecture as Go does.
+  const onWindows = process.platform === 'win32';
+  // A release names a system and an architecture as Go does.
+  const system = onWindows ? 'windows' : process.platform;
   const arch = { x64: 'amd64' }[process.arch] ?? process.arch;
   const archiveName = onMacOS
     ? `hugo_${version}_darwin-universal.pkg`
-    : `hugo_${version}_${process.platform}-${arch}.tar.gz`;
+    : `hugo_${version}_${system}-${arch}.${onWindows ? 'zip' : 'tar.gz'}`;
   const archive = await (await fetch(`${releaseUrl}/${archiveName}`)).bytes();
   const checksums = await (
     await fetch(`${releaseUrl}/hugo_${version}_checksums.txt`)
@@ -48,11 +49,19 @@ async function downloadHugo() {
       execFileSync('pkgutil', ['--expand-full', archivePath, unpackedFolder]);
     } else {
       fs.mkdirSync(unpackedFolder);
-      execFileSync('tar', ['-xzf', archivePath, '-C', unpackedFolder]);
+      // On Windows, the system's own `tar`, by its path: it reads a `.zip`,
+      // which another `tar` on `PATH`, such as Git's, does not.
+      const tar = onWindows
+        ? path.join(process.env.SystemRoot, 'System32/tar.exe')
+        : 'tar';
+      execFileSync(tar, ['-xf', archivePath, '-C', unpackedFolder]);
     }
     fs.mkdirSync(path.dirname(hugoPath), { recursive: true });
     fs.copyFileSync(
-      path.join(unpackedFolder, onMacOS ? 'Payload/hugo' : 'hugo'),
+      path.join(
+        unpackedFolder,
+        onMacOS ? 'Payload/hugo' : path.basename(hugoPath),
+      ),
       hugoPath,
     );
   } finally {
