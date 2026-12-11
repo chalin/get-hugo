@@ -1,0 +1,24 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const packageRoot = path.join(import.meta.dirname, '..');
+const manifest = JSON.parse(
+  fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8'),
+);
+
+export const { name: packageName, version } = manifest;
+
+// Makes a scratch project with the package installed, as npm lays it out.
+export function installPackage() {
+  // The project's real path, since Node resolves a script's own.
+  const project = fs.realpathSync(
+    fs.mkdtempSync(path.join(os.tmpdir(), 'get-hugo-')),
+  );
+  const installed = path.join(project, 'node_modules', packageName);
+  fs.mkdirSync(installed, { recursive: true });
+  for (const file of ['package.json', ...manifest.files]) {
+    fs.copyFileSync(path.join(packageRoot, file), path.join(installed, file));
+  }
+  return project;
+}

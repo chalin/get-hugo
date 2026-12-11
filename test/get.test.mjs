@@ -1,14 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import test, { after, before } from 'node:test';
 
-const packageRoot = path.join(import.meta.dirname, '..');
-const { name: packageName, version } = JSON.parse(
-  fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8'),
-);
+import { installPackage, packageName, version } from './as-installed.mjs';
 
 let project;
 let get;
@@ -20,19 +16,9 @@ const runGet = ({ args = [], env = process.env } = {}) =>
     { cwd: project, encoding: 'utf8', env },
   );
 
-// Runs get.mjs in a project with the package installed, as npm lays it out.
-// Once for all the tests, since a run downloads Hugo.
+// Runs get.mjs once for all the tests, since a run downloads Hugo.
 before(() => {
-  // The project's real path, since Node resolves a script's own.
-  project = fs.realpathSync(
-    fs.mkdtempSync(path.join(os.tmpdir(), 'get-hugo-')),
-  );
-  const installed = path.join(project, 'node_modules', packageName);
-  fs.mkdirSync(installed, { recursive: true });
-  for (const file of ['package.json', 'get.mjs']) {
-    fs.copyFileSync(path.join(packageRoot, file), path.join(installed, file));
-  }
-
+  project = installPackage();
   get = runGet();
 });
 
