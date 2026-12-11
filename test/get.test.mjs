@@ -29,9 +29,8 @@ test('get.mjs prints the path that it keeps Hugo at', (t) => {
     { cwd: project, encoding: 'utf8' },
   );
 
-  // Resolved, since the API does not yet say that the path is absolute.
   assert.equal(
-    path.resolve(project, get.stdout.trim()),
+    get.stdout.trim(),
     path.join(project, 'node_modules/.cache', packageName, version, 'hugo'),
     'path is in the cache of the node_modules that holds the package',
   );
