@@ -5,7 +5,7 @@ import test from 'node:test';
 
 const packageRoot = path.join(import.meta.dirname, '..');
 
-test('the package holds its scripts, their module, its manifest and its license', () => {
+test('the package holds its scripts, their module, its manifest, its license and its readme', () => {
   const pack = spawnSync('npm', ['pack', '--dry-run', '--json'], {
     cwd: packageRoot,
     encoding: 'utf8',
@@ -14,7 +14,14 @@ test('the package holds its scripts, their module, its manifest and its license'
 
   assert.deepEqual(
     files.map((file) => file.path).sort(),
-    ['LICENSE', 'get.mjs', 'hugo-path.mjs', 'package.json', 'run-hugo.mjs'],
-    'packed files are the scripts, their module, the manifest and the license',
+    [
+      'LICENSE',
+      'README.md',
+      'get.mjs',
+      'hugo-path.mjs',
+      'package.json',
+      'run-hugo.mjs',
+    ],
+    'packed files are the scripts, their module, the manifest, the license and the readme',
   );
 });
