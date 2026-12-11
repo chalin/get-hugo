@@ -7,6 +7,6 @@ const get = path
   .relative(process.cwd(), path.join(import.meta.dirname, 'get.mjs'))
   .replaceAll(path.sep, '/');
 console.error(
-  `run-hugo.mjs: Hugo ${manifest.version} is not fetched. To fetch it, run:\n  node ${get}`,
+  `run-hugo.mjs: Hugo ${manifest.version} is not installed in this project. To get it, run:\n  node ${get}`,
 );
 process.exit(1);
