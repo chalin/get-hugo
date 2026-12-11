@@ -19,8 +19,7 @@ section, and the notes that point to it, when the list is empty. -->
 The [user docs](../docs/README.md) describe the package as designed. The code
 falls short of them in these ways:
 
-- `get.mjs` downloads the macOS archive only. It does not get Hugo on Linux or
-  on Windows.
+- `get.mjs` does not get Hugo on Windows.
 - `get.mjs` does not make a failed request again.
 - `get.mjs` does not drop the `-patch.N` of a fix's version from Hugo's path.
 - `run-hugo.mjs` passes no signal on to Hugo.
