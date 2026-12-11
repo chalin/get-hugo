@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { hugoPath } from './get.mjs';
+import { hugoPath } from './hugo-path.mjs';
 import manifest from './package.json' with { type: 'json' };
 
 if (!fs.existsSync(hugoPath)) {
