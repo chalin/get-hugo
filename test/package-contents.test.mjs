@@ -6,11 +6,11 @@ import test from 'node:test';
 const packageRoot = path.join(import.meta.dirname, '..');
 
 test('the package holds its scripts, their module, its manifest, its license and its readme', () => {
-  const pack = spawnSync('npm', ['pack', '--dry-run', '--json'], {
+  const packRun = spawnSync('npm', ['pack', '--dry-run', '--json'], {
     cwd: packageRoot,
     encoding: 'utf8',
   });
-  const [{ files }] = JSON.parse(pack.stdout);
+  const [{ files }] = JSON.parse(packRun.stdout);
 
   assert.deepEqual(
     files.map((file) => file.path).sort(),

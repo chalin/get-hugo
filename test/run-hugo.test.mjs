@@ -14,7 +14,7 @@ describe('run-hugo.mjs, in a project that has no Hugo', () => {
   let project;
 
   // Runs run-hugo.mjs from a folder of the project, by its path from there.
-  const runHugo = (folder, toNodeModules) =>
+  const runRunHugoFrom = (folder, toNodeModules) =>
     spawnSync(
       process.execPath,
       [`${toNodeModules}/${packageName}/run-hugo.mjs`, 'version'],
@@ -29,7 +29,7 @@ describe('run-hugo.mjs, in a project that has no Hugo', () => {
   after(() => fs.rmSync(project, { recursive: true }));
 
   test('exits with status 1 and names the Hugo version', () => {
-    const run = runHugo('.', 'node_modules');
+    const run = runRunHugoFrom('.', 'node_modules');
 
     assert.equal(run.status, 1, 'status is 1');
     assert.ok(
@@ -43,11 +43,11 @@ describe('run-hugo.mjs, in a project that has no Hugo', () => {
       ['.', 'node_modules'],
       ['site', '../node_modules'],
     ]) {
-      const run = runHugo(folder, toNodeModules);
+      const run = runRunHugoFrom(folder, toNodeModules);
 
-      const lines = run.stderr.split('\n').map((line) => line.trim());
+      const stderrLines = run.stderr.split('\n').map((line) => line.trim());
       assert.ok(
-        lines.includes(`node ${toNodeModules}/${packageName}/get.mjs`),
+        stderrLines.includes(`node ${toNodeModules}/${packageName}/get.mjs`),
         `command names get.mjs by its path from the folder "${folder}"`,
       );
     }
@@ -61,17 +61,21 @@ describe('run-hugo.mjs, in a project that has Hugo', () => {
     project = makeScratchProject();
     // A stand-in, since run-hugo.mjs does not check the project's Hugo.
     // FIXME: a shell script, so not for Windows.
-    const hugo = path.join(
+    const hugoPath = path.join(
       project,
       'node_modules/.cache',
       packageName,
       version,
       'hugo',
     );
-    fs.mkdirSync(path.dirname(hugo), { recursive: true });
-    fs.writeFileSync(hugo, '#!/bin/sh\necho "stand-in Hugo: $*"\nexit 3\n', {
-      mode: 0o755,
-    });
+    fs.mkdirSync(path.dirname(hugoPath), { recursive: true });
+    fs.writeFileSync(
+      hugoPath,
+      '#!/bin/sh\necho "stand-in Hugo: $*"\nexit 3\n',
+      {
+        mode: 0o755,
+      },
+    );
   });
 
   after(() => fs.rmSync(project, { recursive: true }));

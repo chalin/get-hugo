@@ -6,15 +6,17 @@ import { hugoPath } from './lib/hugo-path.mjs';
 import manifest from './package.json' with { type: 'json' };
 
 if (!fs.existsSync(hugoPath)) {
-  const get = path
+  const getScriptPath = path
     .relative(process.cwd(), path.join(import.meta.dirname, 'get.mjs'))
     .replaceAll(path.sep, '/');
   console.error(
-    `run-hugo.mjs: this project has no Hugo ${manifest.version}. To get it, run:\n  node ${get}`,
+    `run-hugo.mjs: this project has no Hugo ${manifest.version}. To get it, run:\n  node ${getScriptPath}`,
   );
   process.exit(1);
 }
 
 // FIXME: no signal is passed on to Hugo yet, against the contract.
-const run = spawnSync(hugoPath, process.argv.slice(2), { stdio: 'inherit' });
-process.exit(run.status);
+const hugoRun = spawnSync(hugoPath, process.argv.slice(2), {
+  stdio: 'inherit',
+});
+process.exit(hugoRun.status);

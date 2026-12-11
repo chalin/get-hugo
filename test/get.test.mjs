@@ -11,7 +11,7 @@ import {
 } from './scratch-project.mjs';
 
 let project;
-let get;
+let firstRun;
 
 const runGet = ({ args = [], env = process.env } = {}) =>
   spawnSync(
@@ -23,23 +23,25 @@ const runGet = ({ args = [], env = process.env } = {}) =>
 // Runs get.mjs once for all the tests, since a run downloads Hugo.
 before(() => {
   project = makeScratchProject();
-  get = runGet();
+  firstRun = runGet();
 });
 
 after(() => fs.rmSync(project, { recursive: true }));
 
 test("get.mjs prints the path of the project's Hugo", () => {
   assert.equal(
-    get.stdout.trim(),
+    firstRun.stdout.trim(),
     path.join(project, 'node_modules/.cache', packageName, version, 'hugo'),
     'path is in the node_modules that holds the package',
   );
 });
 
 test('get.mjs gets the Hugo of its version', () => {
-  const hugo = spawnSync(get.stdout.trim(), ['version'], { encoding: 'utf8' });
+  const hugoVersionRun = spawnSync(firstRun.stdout.trim(), ['version'], {
+    encoding: 'utf8',
+  });
   assert.match(
-    hugo.stdout ?? '',
+    hugoVersionRun.stdout ?? '',
     new RegExp(`v${version.replaceAll('.', '\\.')}(?!\\d)`),
     `Hugo at the printed path is v${version}`,
   );
@@ -47,25 +49,29 @@ test('get.mjs gets the Hugo of its version', () => {
 
 test('get.mjs makes no request when the project already has Hugo', () => {
   // A proxy that refuses every connection: any request fails.
-  const noNetwork = {
+  const behindDeadProxy = {
     ...process.env,
     NODE_USE_ENV_PROXY: '1',
     HTTPS_PROXY: 'http://127.0.0.1:1',
   };
-  const request = spawnSync(
+  const plainRequest = spawnSync(
     process.execPath,
     ['--input-type=module', '-e', "await fetch('https://github.com')"],
-    { env: noNetwork },
+    { env: behindDeadProxy },
   );
-  assert.notEqual(request.status, 0, 'request fails behind the proxy');
+  assert.notEqual(plainRequest.status, 0, 'request fails behind the proxy');
 
-  const again = runGet({ env: noNetwork });
-  assert.equal(again.status, 0, 'second run succeeds behind the proxy');
-  assert.equal(again.stdout, get.stdout, 'second run prints the same path');
+  const secondRun = runGet({ env: behindDeadProxy });
+  assert.equal(secondRun.status, 0, 'second run succeeds behind the proxy');
+  assert.equal(
+    secondRun.stdout,
+    firstRun.stdout,
+    'second run prints the same path',
+  );
 });
 
 test('get.mjs takes an argument as an error', () => {
   // The project has Hugo, so only the argument can make this run fail.
-  const withArgument = runGet({ args: ['0.166.0'] });
-  assert.notEqual(withArgument.status, 0, 'run with an argument fails');
+  const runWithArgument = runGet({ args: ['0.166.0'] });
+  assert.notEqual(runWithArgument.status, 0, 'run with an argument fails');
 });

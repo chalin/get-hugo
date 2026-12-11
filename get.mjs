@@ -25,11 +25,11 @@ async function downloadHugo() {
     `https://github.com/gohugoio/hugo/releases/download/v${version}/${archiveName}`,
   );
   const workFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'get-hugo-'));
-  const archive = path.join(workFolder, archiveName);
-  fs.writeFileSync(archive, await response.bytes());
-  const unpacked = path.join(workFolder, 'unpacked');
-  execFileSync('pkgutil', ['--expand-full', archive, unpacked]);
+  const archivePath = path.join(workFolder, archiveName);
+  fs.writeFileSync(archivePath, await response.bytes());
+  const unpackedFolder = path.join(workFolder, 'unpacked');
+  execFileSync('pkgutil', ['--expand-full', archivePath, unpackedFolder]);
   fs.mkdirSync(path.dirname(hugoPath), { recursive: true });
-  fs.copyFileSync(path.join(unpacked, 'Payload/hugo'), hugoPath);
+  fs.copyFileSync(path.join(unpackedFolder, 'Payload/hugo'), hugoPath);
   fs.rmSync(workFolder, { recursive: true });
 }

@@ -18,10 +18,10 @@ export function makeScratchProject() {
   const project = fs.realpathSync(
     fs.mkdtempSync(path.join(os.tmpdir(), 'get-hugo-')),
   );
-  const installed = path.join(project, 'node_modules', packageName);
-  fs.mkdirSync(installed, { recursive: true });
+  const installedPackage = path.join(project, 'node_modules', packageName);
+  fs.mkdirSync(installedPackage, { recursive: true });
   for (const file of ['package.json', ...manifest.files]) {
-    fs.cpSync(path.join(packageRoot, file), path.join(installed, file));
+    fs.cpSync(path.join(packageRoot, file), path.join(installedPackage, file));
   }
   return project;
 }
