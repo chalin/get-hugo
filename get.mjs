@@ -45,16 +45,33 @@ async function downloadHugo() {
     const archivePath = path.join(workFolder, archiveName);
     fs.writeFileSync(archivePath, archive);
     const unpackedFolder = path.join(workFolder, 'unpacked');
+    // For a tool called by name: a `PATH` without the commands of the
+    // project's dependencies, which npm puts first.
+    const withSystemPath = {
+      env: {
+        ...process.env,
+        PATH: process.env.PATH.split(path.delimiter)
+          .filter((folder) => !folder.endsWith('node_modules/.bin'))
+          .join(path.delimiter),
+      },
+    };
     if (onMacOS) {
-      execFileSync('pkgutil', ['--expand-full', archivePath, unpackedFolder]);
+      execFileSync(
+        'pkgutil',
+        ['--expand-full', archivePath, unpackedFolder],
+        withSystemPath,
+      );
     } else {
       fs.mkdirSync(unpackedFolder);
-      // On Windows, the system's own `tar`, by its path: it reads a `.zip`,
-      // which another `tar` on `PATH`, such as Git's, does not.
-      const tar = onWindows
-        ? path.join(process.env.SystemRoot, 'System32/tar.exe')
-        : 'tar';
-      execFileSync(tar, ['-xf', archivePath, '-C', unpackedFolder]);
+      const unpack = ['-xf', archivePath, '-C', unpackedFolder];
+      if (onWindows) {
+        // The system's own `tar`, by its path: it reads a `.zip`, which
+        // another `tar` on `PATH`, such as Git's, does not.
+        const systemTar = path.join(process.env.SystemRoot, 'System32/tar.exe');
+        execFileSync(systemTar, unpack);
+      } else {
+        execFileSync('tar', unpack, withSystemPath);
+      }
     }
     fs.mkdirSync(path.dirname(hugoPath), { recursive: true });
     fs.copyFileSync(

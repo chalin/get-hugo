@@ -87,6 +87,22 @@ test('get.mjs runs when called as the command `get-hugo`', () => {
   );
 });
 
+test("get.mjs unpacks with the system's tool, not a dependency's command", (t) => {
+  const projectWithStandIns = makeScratchProject();
+  t.after(() => fs.rmSync(projectWithStandIns, { recursive: true }));
+  // Stand-ins for a dependency's commands, which npm puts first on `PATH`.
+  for (const tool of ['pkgutil', 'tar']) {
+    fs.writeFileSync(
+      path.join(projectWithStandIns, 'node_modules/.bin', tool),
+      '#!/bin/sh\nexit 1\n',
+      { mode: 0o755 },
+    );
+  }
+
+  const commandRun = runCommand(projectWithStandIns, 'get-hugo');
+  assert.equal(commandRun.status, 0, 'run succeeds');
+});
+
 test('get.mjs refuses an archive that does not match the checksums file', (t) => {
   const projectWithNoHugo = makeScratchProject();
   t.after(() => fs.rmSync(projectWithNoHugo, { recursive: true }));

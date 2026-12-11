@@ -12,12 +12,14 @@
 npm test
 ```
 
-The tests need the network and, for now, macOS. One run downloads Hugo once,
-about 36 MB, from Hugo's release on GitHub.
+The tests need the network and, for now, macOS. One run downloads Hugo twice,
+about 36 MB each time, from Hugo's release on GitHub.
 
 - `test/get.test.mjs`: `get.mjs`. It gets Hugo once, in a scratch project, and
-  every test reads that one run. To show that a second run makes no request, it
-  runs `get.mjs` behind a proxy that refuses every connection.
+  most tests read that one run. To show that a second run makes no request, it
+  runs `get.mjs` behind a proxy that refuses every connection. To show that the
+  system's tool unpacks, it gets Hugo again in a project whose
+  `node_modules/.bin` holds stand-ins for a dependency's `pkgutil` and `tar`.
 - `test/run-hugo.test.mjs`: `run-hugo.mjs`, in two groups: a project that has no
   Hugo, and a project that has Hugo. The second group uses a stand-in, a shell
   script at Hugo's path, since `run-hugo.mjs` does not check the project's Hugo.
