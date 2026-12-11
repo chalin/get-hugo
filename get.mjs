@@ -35,11 +35,14 @@ async function downloadHugo() {
     process.exit(1);
   }
   const workFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'get-hugo-'));
-  const archivePath = path.join(workFolder, archiveName);
-  fs.writeFileSync(archivePath, archive);
-  const unpackedFolder = path.join(workFolder, 'unpacked');
-  execFileSync('pkgutil', ['--expand-full', archivePath, unpackedFolder]);
-  fs.mkdirSync(path.dirname(hugoPath), { recursive: true });
-  fs.copyFileSync(path.join(unpackedFolder, 'Payload/hugo'), hugoPath);
-  fs.rmSync(workFolder, { recursive: true });
+  try {
+    const archivePath = path.join(workFolder, archiveName);
+    fs.writeFileSync(archivePath, archive);
+    const unpackedFolder = path.join(workFolder, 'unpacked');
+    execFileSync('pkgutil', ['--expand-full', archivePath, unpackedFolder]);
+    fs.mkdirSync(path.dirname(hugoPath), { recursive: true });
+    fs.copyFileSync(path.join(unpackedFolder, 'Payload/hugo'), hugoPath);
+  } finally {
+    fs.rmSync(workFolder, { recursive: true });
+  }
 }
