@@ -40,3 +40,14 @@ test('get.mjs prints the path that it keeps Hugo at', (t) => {
     'path is in the cache of the node_modules that holds the package',
   );
 });
+
+test('get.mjs keeps a Hugo of its version at that path', (t) => {
+  const { get } = getAsInstalled(t);
+
+  const hugo = spawnSync(get.stdout.trim(), ['version'], { encoding: 'utf8' });
+  assert.match(
+    hugo.stdout ?? '',
+    new RegExp(`v${version.replaceAll('.', '\\.')}(?!\\d)`),
+    `Hugo at the printed path is v${version}`,
+  );
+});
