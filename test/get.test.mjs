@@ -13,6 +13,13 @@ const { name: packageName, version } = JSON.parse(
 let project;
 let get;
 
+const runGet = (env = process.env) =>
+  spawnSync(
+    process.execPath,
+    [path.join('node_modules', packageName, 'get.mjs')],
+    { cwd: project, encoding: 'utf8', env },
+  );
+
 // Runs get.mjs in a project with the package installed, as npm lays it out.
 // Once for all the tests, since a run downloads Hugo.
 before(() => {
@@ -26,11 +33,7 @@ before(() => {
     fs.copyFileSync(path.join(packageRoot, file), path.join(installed, file));
   }
 
-  get = spawnSync(
-    process.execPath,
-    [path.join('node_modules', packageName, 'get.mjs')],
-    { cwd: project, encoding: 'utf8' },
-  );
+  get = runGet();
 });
 
 after(() => fs.rmSync(project, { recursive: true }));
