@@ -156,6 +156,20 @@ test('get.mjs gives up on a request that keeps failing, and gives the cause', (t
   assert.match(lines.at(-1), /503/, 'last line gives the cause');
 });
 
+test('get.mjs takes a status of 404 as final', (t) => {
+  const projectWithNoHugo = makeScratchProject();
+  t.after(() => fs.rmSync(projectWithNoHugo, { recursive: true }));
+
+  const run = runGetBehindStandIns(projectWithNoHugo, [404]);
+
+  assert.notEqual(run.status, 0, 'run fails');
+  assert.deepEqual(
+    linesOf(run.stderr).map((line) => /404/.test(line)),
+    [true],
+    'standard error is one line, which names the status',
+  );
+});
+
 test('get.mjs refuses an archive that does not match the checksums file', (t) => {
   const projectWithNoHugo = makeScratchProject();
   t.after(() => fs.rmSync(projectWithNoHugo, { recursive: true }));

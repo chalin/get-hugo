@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import test, { after, before, describe } from 'node:test';
@@ -70,13 +70,11 @@ describe('run-hugo.mjs, in a project that has Hugo', () => {
       'hugo',
     );
     fs.mkdirSync(path.dirname(hugoPath), { recursive: true });
-    fs.writeFileSync(
+    fs.copyFileSync(
+      path.join(import.meta.dirname, 'stand-in-hugo.sh'),
       hugoPath,
-      '#!/bin/sh\necho "stand-in Hugo: $*"\nexit 3\n',
-      {
-        mode: 0o755,
-      },
     );
+    fs.chmodSync(hugoPath, 0o755);
   });
 
   after(() => fs.rmSync(project, { recursive: true }));
@@ -105,5 +103,40 @@ describe('run-hugo.mjs, in a project that has Hugo', () => {
       'Hugo gets the arguments, and its output is passed on',
     );
     assert.equal(commandRun.status, 3, 'exit status is that of Hugo');
+  });
+
+  test('passes a signal on to Hugo', async () => {
+    for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+      // Sends the signal once the stand-in says that it is ready.
+      const run = await new Promise((resolve) => {
+        const runHugo = spawn(
+          process.execPath,
+          [
+            `node_modules/${packageName}/run-hugo.mjs`,
+            'wait-and-name-the-signal',
+          ],
+          { cwd: project },
+        );
+        let stdout = '';
+        runHugo.stdout.setEncoding('utf8').on('data', (text) => {
+          if (!stdout && text.includes('ready')) runHugo.kill(signal);
+          stdout += text;
+        });
+        runHugo.on('close', (status) => resolve({ stdout, status }));
+      });
+
+      assert.ok(run.stdout.includes(`got ${signal}`), `Hugo gets ${signal}`);
+      assert.equal(run.status, 5, 'exit status is that of Hugo');
+    }
+  });
+
+  test('fails when a signal ends Hugo', () => {
+    const run = spawnSync(
+      process.execPath,
+      [`node_modules/${packageName}/run-hugo.mjs`, 'end-by-a-signal'],
+      { cwd: project },
+    );
+
+    assert.notEqual(run.status, 0, 'exit status is not 0');
   });
 });
