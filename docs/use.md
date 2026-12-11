@@ -41,19 +41,19 @@ after each install. One script of your project can do both:
 ```json
 {
   "scripts": {
-    "setup": "npm ci && node node_modules/@docsy/get-hugo/get.mjs"
+    "setup": "npm ci && get-hugo"
   }
 }
 ```
 
 ## Run Hugo
 
-Give your project a `hugo` script:
+Give your project a `hugo` script, which calls the package's `run-hugo` command:
 
 ```json
 {
   "scripts": {
-    "hugo": "node node_modules/@docsy/get-hugo/run-hugo.mjs"
+    "hugo": "run-hugo"
   }
 }
 ```
@@ -70,13 +70,13 @@ gets it.
 
 ## From a workspace
 
-A path is relative to the folder that a script runs in. From a workspace one
-level below the project's root, call the scripts through `..`:
+A workspace's scripts call the two commands by the same names: npm puts the
+root's `node_modules/.bin` on their `PATH`.
 
 ```json
 {
   "scripts": {
-    "hugo": "node ../node_modules/@docsy/get-hugo/run-hugo.mjs"
+    "hugo": "run-hugo"
   }
 }
 ```

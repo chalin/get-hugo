@@ -1,12 +1,23 @@
 # The two scripts
 
-A project calls two scripts by path, at the package's root: `get.mjs` and
-`run-hugo.mjs`. The package declares no command and no install script. Both
-calls, written with forward slashes, work under `sh` and under `cmd.exe`.
+The package has two scripts at its root, `get.mjs` and `run-hugo.mjs`, and
+declares a command for each: `get-hugo` and `run-hugo`. It declares no install
+script. A project calls a command by name in an npm script, or a script by path.
+A call by path, written with forward slashes, works under `sh` and under
+`cmd.exe`.
+
+Call the commands by name in npm scripts only:
+
+- Never run `npx get-hugo` or `npx run-hugo`. On npm those names are not this
+  package's, and `npx` asks the registry for a package of that name.
+- Check that no other dependency of your project supplies a command of the same
+  name.
 
 For how a project uses them, see [Get and run Hugo](use.md).
 
 ## `get.mjs`
+
+In an npm script, `get-hugo`. By path:
 
 ```sh
 node node_modules/@docsy/get-hugo/get.mjs
@@ -32,11 +43,17 @@ node node_modules/@docsy/get-hugo/get.mjs
 
 ## `run-hugo.mjs`
 
+In an npm script, `run-hugo [HUGO_ARGS]`. By path:
+
 ```sh
 node node_modules/@docsy/get-hugo/run-hugo.mjs [HUGO_ARGS]
 ```
 
 _`HUGO_ARGS`_ are the arguments for Hugo, such as `build --minify`.
+
+A site outside the project calls the command by its path, one word:
+_`PROJECT`_`/node_modules/.bin/run-hugo`, where _`PROJECT`_ is the project's
+root.
 
 - It runs the project's Hugo with the arguments given, on the caller's own input
   and output.
@@ -74,5 +91,5 @@ _`HUGO_ARGS`_ are the arguments for Hugo, such as `build --minify`.
 ## What the package does not do
 
 - Get Hugo's extended edition, or any tool but Hugo.
-- Provide a command, an install script, an override or a fallback.
+- Provide an install script, an override or a fallback.
 - Share Hugo between projects: each project has its own.

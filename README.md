@@ -1,7 +1,7 @@
 # get-hugo
 
-`@docsy/get-hugo` gets [Hugo][] for an npm project and runs it: two scripts that
-a project calls by path, no dependency, and nothing that runs at install.
+`@docsy/get-hugo` gets [Hugo][] for an npm project and runs it: two commands for
+a project's npm scripts, no dependency, and nothing that runs at install.
 
 <!-- FIXME: drop this note once "Not built yet" in _docs/README.md is empty. -->
 

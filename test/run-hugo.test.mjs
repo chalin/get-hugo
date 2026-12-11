@@ -7,6 +7,7 @@ import test, { after, before, describe } from 'node:test';
 import {
   makeScratchProject,
   packageName,
+  runCommand,
   version,
 } from './scratch-project.mjs';
 
@@ -93,5 +94,16 @@ describe('run-hugo.mjs, in a project that has Hugo', () => {
       'Hugo gets the arguments, and its output is passed on',
     );
     assert.equal(run.status, 3, 'exit status is that of Hugo');
+  });
+
+  test('runs it when called as the command `run-hugo`', () => {
+    const commandRun = runCommand(project, 'run-hugo', ['build', '--minify']);
+
+    assert.equal(
+      commandRun.stdout,
+      'stand-in Hugo: build --minify\n',
+      'Hugo gets the arguments, and its output is passed on',
+    );
+    assert.equal(commandRun.status, 3, 'exit status is that of Hugo');
   });
 });

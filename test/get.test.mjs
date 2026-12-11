@@ -7,6 +7,7 @@ import test, { after, before } from 'node:test';
 import {
   makeScratchProject,
   packageName,
+  runCommand,
   version,
 } from './scratch-project.mjs';
 
@@ -74,4 +75,14 @@ test('get.mjs takes an argument as an error', () => {
   // The project has Hugo, so only the argument can make this run fail.
   const runWithArgument = runGet({ args: ['0.166.0'] });
   assert.notEqual(runWithArgument.status, 0, 'run with an argument fails');
+});
+
+test('get.mjs runs when called as the command `get-hugo`', () => {
+  // The project has Hugo by now, so this run only prints its path.
+  const commandRun = runCommand(project, 'get-hugo');
+  assert.equal(
+    commandRun.stdout,
+    firstRun.stdout,
+    'command prints the same path',
+  );
 });
