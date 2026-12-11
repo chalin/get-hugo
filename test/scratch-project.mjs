@@ -21,7 +21,7 @@ export function makeScratchProject() {
   const installed = path.join(project, 'node_modules', packageName);
   fs.mkdirSync(installed, { recursive: true });
   for (const file of ['package.json', ...manifest.files]) {
-    fs.copyFileSync(path.join(packageRoot, file), path.join(installed, file));
+    fs.cpSync(path.join(packageRoot, file), path.join(installed, file));
   }
   return project;
 }

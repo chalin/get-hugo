@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { hugoPath } from './hugo-path.mjs';
+import { hugoPath } from './lib/hugo-path.mjs';
 import manifest from './package.json' with { type: 'json' };
 
 const { version } = manifest;

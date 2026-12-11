@@ -3,7 +3,7 @@
   "version": "0.160.1",
   "files": [
     "get.mjs",
-    "hugo-path.mjs",
+    "lib/hugo-path.mjs",
     "run-hugo.mjs"
   ],
   "scripts": {

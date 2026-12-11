@@ -18,7 +18,7 @@ test('the package holds its scripts, their module, its manifest, its license and
       'LICENSE',
       'README.md',
       'get.mjs',
-      'hugo-path.mjs',
+      'lib/hugo-path.mjs',
       'package.json',
       'run-hugo.mjs',
     ],
